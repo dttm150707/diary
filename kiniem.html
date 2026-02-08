@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Nhật kí kỉ niệm 💗</title>
+<style>
+body{
+  background:#fff6f9;
+  font-family:Arial;
+}
+#top{
+  text-align:center;
+  padding:10px;
+}
+button{
+  padding:10px 16px;
+  margin:5px;
+  border:none;
+  border-radius:15px;
+  background:#ff9db5;
+  color:white;
+}
+.page{
+  background:white;
+  width:90%;
+  max-width:450px;
+  margin:20px auto;
+  padding:15px;
+  border-radius:20px;
+}
+input, textarea{
+  width:95%;
+  margin:6px 0;
+  padding:8px;
+  border-radius:10px;
+  border:1px solid pink;
+}
+.imgs{
+  display:flex;
+  overflow-x:auto;
+}
+.imgs img{
+  height:120px;
+  margin:5px;
+  border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="top">
+  <h2>📖 Nhật kí của tụi mình</h2>
+  <button onclick="newPage()">➕ Thêm trang mới</button>
+  <button onclick="saveDiary()">💾 Lưu nhật kí</button>
+</div>
+
+<div id="pages"></div>
+
+<script>
+let diary = JSON.parse(localStorage.diary || "[]");
+
+function newPage(data={date:"",text:"",imgs:[]}){
+  const page = document.createElement("div");
+  page.className = "page";
+
+  page.innerHTML = `
+    <input type="date" value="${data.date}">
+    <textarea rows="4" placeholder="Hôm nay tụi mình đã…">${data.text}</textarea>
+    <input type="file" multiple accept="image/*">
+    <div class="imgs"></div>
+  `;
+
+  const fileInput = page.querySelector("input[type=file]");
+  const imgsDiv = page.querySelector(".imgs");
+
+  if(data.imgs){
+    data.imgs.forEach(src=>{
+      const img=document.createElement("img");
+      img.src=src; imgsDiv.appendChild(img);
+    });
+  }
+
+  fileInput.onchange = ()=>{
+    [...fileInput.files].forEach(f=>{
+      const r=new FileReader();
+      r.onload=()=>{
+        const img=document.createElement("img");
+        img.src=r.result;
+        imgsDiv.appendChild(img);
+      }
+      r.readAsDataURL(f);
+    });
+  }
+
+  pages.appendChild(page);
+}
+
+function saveDiary(){
+  diary=[];
+  document.querySelectorAll(".page").forEach(p=>{
+    const date=p.querySelector("input[type=date]").value;
+    const text=p.querySelector("textarea").value;
+    const imgs=[...p.querySelectorAll("img")].map(i=>i.src);
+    diary.push({date,text,imgs});
+  });
+  localStorage.diary=JSON.stringify(diary);
+  alert("Đã lưu nhật kí 💗");
+}
+
+function loadDiary(){
+  if(!diary.length) newPage();
+  diary.forEach(p=>newPage(p));
+}
+
+loadDiary();
+</script>
+
+</body>
+</html>
